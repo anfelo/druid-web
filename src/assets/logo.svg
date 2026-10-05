@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Druid — antler and brush</title>
+  <!-- Open antlers keep the silhouette readable at small sizes. -->
+  <g stroke="#214E3B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 35C17 29 14 19 17 7M17 23C10 21 7 16 6 11M20 29C13 30 9 28 6 25"/>
+    <path d="M38 35C47 29 50 19 47 7M47 23C54 21 57 16 58 11M44 29C51 30 55 28 58 25"/>
+  </g>
+  <!-- A short ferrule and a swept bristle tuft replace the pen nib. -->
+  <path fill="#214E3B" d="M25 32H39L38 39H26L25 32Z"/>
+  <path fill="#214E3B" d="M26 42H38C44 51 36 59 23 60C26 57 23 54 23 50C23 47 24 44 26 42Z"/>
+</svg>
