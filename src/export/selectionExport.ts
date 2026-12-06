@@ -19,8 +19,10 @@ const EXPORT_PADDING = 8
 
 export type ExportOptions = {
   scale: 1 | 2 | 3
-  /** When true, fill with canvas background color; otherwise transparent. */
+  /** When true, fill with backgroundColor; otherwise transparent. */
   background: boolean
+  /** Defaults to the canvas background color. */
+  backgroundColor?: string
 }
 
 export type ExportBounds = {
@@ -324,7 +326,7 @@ export function renderSelectionToCanvas(
 
   const ctx = canvas.getContext('2d')!
   if (options.background) {
-    ctx.fillStyle = EXPORT_BG_COLOR
+    ctx.fillStyle = options.backgroundColor ?? EXPORT_BG_COLOR
     ctx.fillRect(0, 0, w, h)
   } else {
     ctx.clearRect(0, 0, w, h)
@@ -535,7 +537,7 @@ export function renderSelectionToSvg(elements: SceneElement[], options: ExportOp
   const w = bounds.width * options.scale
   const h = bounds.height * options.scale
   const bg = options.background
-    ? `<rect width="100%" height="100%" fill="${EXPORT_BG_COLOR}" />`
+    ? `<rect width="100%" height="100%" fill="${escapeXml(options.backgroundColor ?? EXPORT_BG_COLOR)}" />`
     : ''
   const content = elements.map(elementToSvg).join('')
   const transform = `translate(${-bounds.x * options.scale} ${-bounds.y * options.scale}) scale(${options.scale})`

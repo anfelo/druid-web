@@ -2,10 +2,13 @@
 import { computed, ref, watch } from 'vue'
 import Dialog from 'primevue/dialog'
 import InputSwitch from 'primevue/inputswitch'
+import ColorPicker from 'primevue/colorpicker'
+import ProgressSpinner from 'primevue/progressspinner'
 import SelectButton from 'primevue/selectbutton'
 import Button from 'primevue/button'
 import { useEditorStore } from '../editor/store'
 import {
+  EXPORT_BG_COLOR,
   canvasToBlob,
   downloadBlob,
   downloadText,
@@ -19,8 +22,17 @@ const visible = defineModel<boolean>('visible', { default: false })
 const store = useEditorStore()
 
 const background = ref(true)
+const backgroundColor = ref(EXPORT_BG_COLOR)
+const backgroundPickerColor = computed({
+  get: () => backgroundColor.value.replace(/^#/, ''),
+  set: (value: string) => {
+    backgroundColor.value = value.startsWith('#') ? value : `#${value}`
+  },
+})
 const scale = ref<1 | 2 | 3>(1)
 const previewUrl = ref<string | null>(null)
+const previewLoading = ref(false)
+let previewRequest = 0
 const copying = ref(false)
 
 const scaleOptions = [
@@ -34,6 +46,7 @@ const elements = computed(() => store.selectedElements)
 const exportOptions = computed<ExportOptions>(() => ({
   scale: scale.value,
   background: background.value,
+  backgroundColor: backgroundColor.value,
 }))
 
 function revokePreview() {
@@ -44,15 +57,24 @@ function revokePreview() {
 }
 
 async function refreshPreview() {
+  const request = ++previewRequest
   revokePreview()
-  if (!visible.value || elements.value.length === 0) return
-  const canvas = renderSelectionToCanvas(elements.value, exportOptions.value)
-  const blob = await canvasToBlob(canvas)
-  previewUrl.value = URL.createObjectURL(blob)
+  previewLoading.value = visible.value && elements.value.length > 0
+  if (!previewLoading.value) return
+  try {
+    const canvas = renderSelectionToCanvas(elements.value, exportOptions.value)
+    const blob = await canvasToBlob(canvas)
+    if (request !== previewRequest || !visible.value) return
+    previewUrl.value = URL.createObjectURL(blob)
+  } catch (err) {
+    console.error('Failed to create export preview', err)
+  } finally {
+    if (request === previewRequest) previewLoading.value = false
+  }
 }
 
 watch(
-  [visible, elements, background, scale],
+  [visible, elements, background, backgroundColor, scale],
   () => {
     if (visible.value && elements.value.length === 0) {
       visible.value = false
@@ -109,8 +131,11 @@ async function onCopy() {
     <div class="export-layout">
       <div class="preview-pane">
         <div class="preview-frame">
-          <img v-if="previewUrl" :src="previewUrl" alt="Export preview" class="preview-img" />
-          <span v-else class="preview-empty">No selection</span>
+          <ProgressSpinner v-if="previewLoading" class="preview-spinner" aria-label="Creating export preview" />
+          <img v-else-if="previewUrl" :src="previewUrl" alt="Export preview" class="preview-img" />
+          <span v-else class="preview-empty">
+            {{ elements.length ? 'Preview unavailable' : 'No selection' }}
+          </span>
         </div>
       </div>
 
@@ -120,6 +145,17 @@ async function onCopy() {
         <div class="option-row">
           <label for="export-bg">Background</label>
           <InputSwitch id="export-bg" v-model="background" />
+        </div>
+
+        <div v-if="background" class="option-row">
+          <label for="export-bg-color">Background color</label>
+          <ColorPicker
+            v-model="backgroundPickerColor"
+            input-id="export-bg-color"
+            format="hex"
+            :base-z-index="1300"
+            append-to="body"
+          />
         </div>
 
         <div class="option-row scale-row">
@@ -201,6 +237,16 @@ async function onCopy() {
     8px -8px,
     -8px 0;
   padding: 1rem;
+}
+
+.preview-spinner {
+  width: 32px;
+  height: 32px;
+}
+
+.preview-spinner :deep(.p-progress-spinner-circle) {
+  stroke: #000;
+  animation: p-progress-spinner-dash 1.5s ease-in-out infinite;
 }
 
 .preview-img {
