@@ -8,8 +8,9 @@ import { bootstrapTheme, useThemeStore } from './editor/themeStore'
 import 'primevue/resources/primevue.min.css'
 import 'primeicons/primeicons.css'
 import '@fontsource/shantell-sans/400.css'
+import './assets/fonts/fonts.css'
 import './style.css'
-import { DEFAULT_TEXT_FONT, SANS_FONT } from './core/text/fonts'
+import { DEFAULT_TEXT_FONT, EXCALIFONT_FONT, MONO_FONT, SANS_FONT, VIRGIL_FONT } from './core/text/fonts'
 
 bootstrapTheme()
 
@@ -25,7 +26,7 @@ async function boot() {
   // Ensure Canvas2D text atlas and the DOM editor resolve the same face.
   if (document.fonts) {
     try {
-      await Promise.all([DEFAULT_TEXT_FONT, SANS_FONT].map(font => document.fonts.load(`400 20px ${font}`)))
+      await Promise.all([DEFAULT_TEXT_FONT, EXCALIFONT_FONT, VIRGIL_FONT, SANS_FONT, MONO_FONT].map(font => document.fonts.load(`400 20px ${font}`)))
       await document.fonts.ready
     } catch {
       // proceed with fallbacks

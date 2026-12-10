@@ -124,11 +124,11 @@ test('handwritten font is loaded locally, editable, switchable and undoable', as
   await page.mouse.click(470, 250)
   const input = page.getByRole('textbox', { name: 'Edit text' })
   await input.fill('Ideas start with a little scribble.')
-  await expect(input).toHaveCSS('font-family', '"Shantell Sans", cursive')
+  await expect(input).toHaveCSS('font-family', 'Excalifont, "Shantell Sans", cursive')
   const loaded = await page.evaluate(() => [...document.fonts].some(face =>
-    face.family.replace(/["']/g, '') === 'Shantell Sans' && face.status === 'loaded'))
+    face.family.replace(/["']/g, '') === 'Excalifont' && face.status === 'loaded'))
   expect(loaded).toBe(true)
-  expect((await selectedText(page)).fontFamily).toBe('"Shantell Sans", cursive')
+  expect((await selectedText(page)).fontFamily).toBe('Excalifont, "Shantell Sans", cursive')
   await page.screenshot({ path: testInfo.outputPath('handwritten-font.png') })
   await input.press('Escape')
   await page.getByRole('combobox', { name: 'Text font' }).click()
@@ -136,7 +136,7 @@ test('handwritten font is loaded locally, editable, switchable and undoable', as
   expect((await selectedText(page)).fontFamily).toContain('IBM Plex Sans')
   // Font changes are discrete, undoable style edits.
   await page.getByRole('button', { name: 'Undo', exact: true }).click()
-  expect((await selectedText(page)).fontFamily).toBe('"Shantell Sans", cursive')
+  expect((await selectedText(page)).fontFamily).toBe('Excalifont, "Shantell Sans", cursive')
 })
 
 test('Escape and pointer cancellation discard pending creation', async ({ page }) => {
