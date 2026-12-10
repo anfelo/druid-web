@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import Button from 'primevue/button'
 import Divider from 'primevue/divider'
+import DiagramImportDialog from './DiagramImportDialog.vue'
 import { useEditorStore } from '../editor/store'
 import { isText, type ToolId } from '../core/scene/types'
 
@@ -50,6 +51,8 @@ const canvasHint = computed(() => {
 function selectTool(id: ToolId) {
   store.setActiveTool(id)
 }
+
+const diagramDialogVisible = ref(false)
 </script>
 
 <template>
@@ -160,8 +163,23 @@ function selectTool(id: ToolId) {
             <span class="shortcut">{{ tool.shortcut }}</span>
           </span>
         </Button>
+        <Button
+          type="button"
+          text
+          aria-label="Text to Diagram"
+          aria-haspopup="dialog"
+          class="tool-btn"
+          v-tooltip.bottom="'Text to Diagram'"
+          @click="diagramDialogVisible = true"
+        >
+          <span class="tool-face">
+            <i class="pi pi-sitemap" aria-hidden="true" />
+          </span>
+        </Button>
       </div>
     </div>
+
+    <DiagramImportDialog v-model:visible="diagramDialogVisible" />
 
     <p v-if="canvasHint?.kind === 'tip'" class="canvas-hint">
       {{ canvasHint.text }}

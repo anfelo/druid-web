@@ -253,6 +253,8 @@ function onTextBlur() {
 function onKeyDown(e: KeyboardEvent) {
   const target = e.target as HTMLElement
   if (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT') return
+  // Modal dialogs own the keyboard while open.
+  if (document.querySelector('.p-dialog-mask')) return
 
   if (e.code === 'Space') {
     e.preventDefault()

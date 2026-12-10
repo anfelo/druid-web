@@ -25,6 +25,8 @@ import { getTextLayout, normalizeText, reflowText, resizeText } from '../core/te
 import { elementsFullyInRect, type HandleId } from '../core/hit-test/hitTest'
 import { zoomAt, panCamera, MIN_ZOOM, MAX_ZOOM } from '../core/camera/camera'
 import { clamp, dist } from '../shared/math'
+import { getExportBounds } from '../export/selectionExport'
+import { translateElement } from '../core/diagram/toScene'
 
 /** Plain clone — Pinia proxies are not structuredClone-able. */
 function cloneElement<T extends SceneElement>(el: T): T {
@@ -509,6 +511,20 @@ export const useEditorStore = defineStore('editor', {
       this.editingTextId = el.id
       this.activeTool = 'select'
       return el
+    },
+
+    /** Insert a group of elements centered in the viewport, as one undo step, and select them. */
+    insertElements(els: SceneElement[]) {
+      if (!els.length) return
+      this.commitTextEdit()
+      const bounds = getExportBounds(els)
+      const dx = this.camera.x - (bounds.x + bounds.width / 2)
+      const dy = this.camera.y - (bounds.y + bounds.height / 2)
+      const placed = els.map((el) => translateElement(el, dx, dy))
+      this.pushHistory()
+      this.elements.push(...placed)
+      this.selectedIds = placed.map((el) => el.id)
+      this.activeTool = 'select'
     },
 
     beginTextEdit(id: string, point: { x: number; y: number } | null = null) {
