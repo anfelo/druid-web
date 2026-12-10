@@ -46,3 +46,9 @@ npm run build
 ```
 
 Browser tests cover text layout, wrapping, scaling, alignment, caret placement, IME guards, creation gestures, undo/redo, persistence, and exports.
+
+## License
+
+Druid is released under the [MIT License](LICENSE).
+
+The bundled Excalifont and Virgil fonts in `src/assets/fonts/` are third-party works licensed separately under the [SIL Open Font License 1.1](src/assets/fonts/OFL.txt).
