@@ -5,13 +5,18 @@ import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import ProgressSpinner from 'primevue/progressspinner'
 import { useEditorStore } from '../editor/store'
-import { EXPORT_BG_COLOR, canvasToBlob, renderSelectionToCanvas } from '../export/selectionExport'
+import { useThemeStore } from '../editor/themeStore'
+import { canvasToBlob, renderSelectionToCanvas } from '../export/selectionExport'
+import { CANVAS_CLEAR_DARK_HEX, CANVAS_CLEAR_LIGHT_HEX, canvasStrokeColor } from '../shared/colors'
 import { textToDiagram, type DiagramResult } from '../core/diagram'
 import { createDomMeasure } from '../core/diagram/measureDom'
 
 const visible = defineModel<boolean>('visible', { default: false })
 
 const store = useEditorStore()
+const theme = useThemeStore()
+const darkMode = computed(() => theme.resolved === 'dark')
+const previewBackground = computed(() => (darkMode.value ? CANVAS_CLEAR_DARK_HEX : CANVAS_CLEAR_LIGHT_HEX))
 
 const EXAMPLES = {
   mermaid: `flowchart TD
@@ -82,7 +87,10 @@ async function refreshPreview() {
   if (!('elements' in r) || !r.elements.length) return
   previewLoading.value = !previewUrl.value
   try {
-    const canvas = renderSelectionToCanvas(r.elements, { scale: 2, background: false })
+    // Draw the preview the way the canvas shows it in the current theme.
+    const dark = darkMode.value
+    const themed = r.elements.map((el) => ({ ...el, strokeColor: canvasStrokeColor(el.strokeColor, dark) }))
+    const canvas = renderSelectionToCanvas(themed, { scale: 2, background: false })
     const blob = await canvasToBlob(canvas)
     if (request !== previewRequest || !visible.value) return
     revokePreview()
@@ -100,6 +108,10 @@ function revokePreview() {
     previewUrl.value = null
   }
 }
+
+watch(darkMode, () => {
+  if (visible.value) void refreshPreview()
+})
 
 watch(source, () => {
   clearTimeout(debounce)
@@ -208,7 +220,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
         <div
           class="preview-frame"
           :class="{ stale: !!errorMessage && !!previewUrl }"
-          :style="{ '--preview-bg': EXPORT_BG_COLOR }"
+          :style="{ '--preview-bg': previewBackground }"
         >
           <ProgressSpinner v-if="previewLoading" class="preview-spinner" aria-label="Rendering preview" />
           <img v-else-if="previewUrl" :src="previewUrl" alt="Diagram preview" class="preview-img" />
