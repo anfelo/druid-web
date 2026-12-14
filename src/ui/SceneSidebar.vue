@@ -270,10 +270,10 @@ function formatTime(ts: number) {
   align-items: center;
   gap: 0.45rem;
   min-width: 0;
-  font-family: 'Fraunces', Georgia, serif;
-  font-weight: 600;
-  font-size: 1.1rem;
-  letter-spacing: -0.02em;
+  font-family: Excalifont, 'Shantell Sans', cursive;
+  font-weight: 400;
+  font-size: 1.4rem;
+  line-height: 1;
   color: var(--text-color, #1a1a1a);
 }
 
