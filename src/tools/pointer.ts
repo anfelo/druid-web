@@ -22,7 +22,14 @@ function worldFrom(store: ReturnType<typeof useEditorStore>, ctx: PointerCtx) {
 export function onPointerDown(ctx: PointerCtx) {
   const store = useEditorStore()
 
-  // Middle mouse, space+drag, or hand tool pans
+  // Middle mouse, space+drag, or hand tool pans; present mode only pans.
+  if (store.presenting) {
+    if (ctx.button === 0 || ctx.button === 1) {
+      store.isPanning = true
+      store.interaction = 'pan'
+    }
+    return
+  }
   if (
     ctx.button === 1 ||
     (ctx.button === 0 && store.spaceDown) ||
@@ -187,6 +194,7 @@ export function onPointerUp(ctx: PointerCtx) {
 
 export function onDoubleClick(ctx: PointerCtx) {
   const store = useEditorStore()
+  if (store.presenting) return
   const world = worldFrom(store, ctx)
   const hit = hitTest(
     store.elements,

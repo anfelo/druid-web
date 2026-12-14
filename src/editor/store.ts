@@ -78,6 +78,8 @@ export const useEditorStore = defineStore('editor', {
     gpuSupported: null as boolean | null,
     spaceDown: false,
     isPanning: false,
+    /** Present mode: UI hidden, canvas is view-only (pan + zoom). */
+    presenting: false,
     resizeState: null as ResizeState | null,
     dragOrigin: null as { x: number; y: number; elements: SceneElement[] } | null,
     interaction: null as null | 'pan' | 'draw' | 'move' | 'resize' | 'marquee' | 'text-create',
@@ -213,6 +215,21 @@ export const useEditorStore = defineStore('editor', {
         camera: { ...toRaw(this.camera) },
         defaults: { ...toRaw(this.defaults) },
       }
+    },
+
+    setPresenting(on: boolean) {
+      if (on) {
+        this.commitTextEdit()
+        this.cancelTextCreation()
+        this.cancelDraft()
+        this.endMove()
+        this.endResize()
+        this.endMarquee()
+        this.clearSelection()
+        this.interaction = null
+        this.isPanning = false
+      }
+      this.presenting = on
     },
 
     setActiveTool(tool: ToolId) {

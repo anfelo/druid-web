@@ -256,6 +256,16 @@ function onKeyDown(e: KeyboardEvent) {
   // Modal dialogs own the keyboard while open.
   if (document.querySelector('.p-dialog-mask')) return
 
+  // Shift+P toggles present mode; Escape leaves it.
+  const presentToggle = e.code === 'KeyP' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey
+  if (presentToggle || (store.presenting && e.key === 'Escape')) {
+    e.preventDefault()
+    store.setPresenting(!store.presenting)
+    return
+  }
+  // Present mode is view-only: ignore editing shortcuts.
+  if (store.presenting) return
+
   if (e.code === 'Space') {
     e.preventDefault()
     store.spaceDown = true
@@ -401,7 +411,7 @@ watch(
     ref="rootRef"
     class="canvas-host"
     :class="{
-      panning: store.spaceDown || store.isPanning || store.activeTool === 'hand',
+      panning: store.presenting || store.spaceDown || store.isPanning || store.activeTool === 'hand',
     }"
     @pointerdown="handlePointerDown"
     @pointermove="handlePointerMove"

@@ -12,6 +12,7 @@ const store = useEditorStore()
 const DRAW_TOOLS = new Set(['rect', 'diamond', 'ellipse', 'line', 'arrow', 'pen', 'text'])
 
 const showSidebar = computed(() => {
+  if (store.presenting) return false
   const tool = store.activeTool
   if (tool === 'hand') return false
   if (DRAW_TOOLS.has(tool)) return true
@@ -22,11 +23,11 @@ const showSidebar = computed(() => {
 <template>
   <div class="app">
     <div class="workspace">
-      <SceneSidebar />
+      <SceneSidebar v-if="!store.presenting" />
       <div class="canvas-stage">
-        <Toolbar />
+        <Toolbar v-if="!store.presenting" />
         <CanvasHost />
-        <CanvasFooter />
+        <CanvasFooter v-if="!store.presenting" />
       </div>
     </div>
     <PropertyPanel v-if="showSidebar" />
