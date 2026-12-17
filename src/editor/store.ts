@@ -303,6 +303,10 @@ export const useEditorStore = defineStore('editor', {
       }
       this.pushHistory()
       this.elements.push(el)
+      if (!isPen(el)) {
+        this.activeTool = 'select'
+        this.selectedIds = [el.id]
+      }
     },
 
     cancelDraft() {

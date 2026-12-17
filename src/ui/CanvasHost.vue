@@ -235,7 +235,7 @@ function onTextKeydown(e: KeyboardEvent) {
   }
   if (e.key === 'Escape') {
     e.preventDefault()
-    store.commitTextEdit()
+    store.setActiveTool('select')
     return
   }
   // Ctrl/Cmd+Enter commits; plain Enter inserts a newline.
@@ -258,21 +258,16 @@ function onKeyDown(e: KeyboardEvent) {
 
   // Shift+P toggles present mode; Escape leaves it.
   const presentToggle = e.code === 'KeyP' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey
-  if (presentToggle || (store.presenting && e.key === 'Escape')) {
+  if (presentToggle) {
     e.preventDefault()
     store.setPresenting(!store.presenting)
     return
   }
-  // Present mode is view-only: ignore editing shortcuts.
-  if (store.presenting) return
-
-  if (e.code === 'Space') {
-    e.preventDefault()
-    store.spaceDown = true
-    return
-  }
 
   if (e.key === 'Escape') {
+    e.preventDefault()
+    if (store.presenting) store.setPresenting(false)
+    store.setActiveTool('select')
     store.clearSelection()
     store.cancelDraft()
     store.endMove()
@@ -280,6 +275,15 @@ function onKeyDown(e: KeyboardEvent) {
     store.endMarquee()
     store.isPanning = false
     store.interaction = null
+    return
+  }
+
+  // Present mode is view-only: ignore editing shortcuts.
+  if (store.presenting) return
+
+  if (e.code === 'Space') {
+    e.preventDefault()
+    store.spaceDown = true
     return
   }
 
